@@ -1,0 +1,25 @@
+{
+  "name": "سرب — منصة دفعة التمريض 45",
+  "short_name": "سرب 45",
+  "description": "منصة طلابية شاملة تهدف لمساعدة طلبة دفعة التمريض 45 بجامعة أم القرى",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090E16",
+  "theme_color": "#0f1a2c",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/icons/Sirb-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/Sirb-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
