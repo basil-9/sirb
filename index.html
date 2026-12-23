@@ -2353,20 +2353,43 @@ async function bootCloudServices() {
     }
   } catch {}
 
-  // Auto-load from Netlify Environment Variables (Zero Manual Code Editing!)
-  if (location.protocol.startsWith("http")) {
+  // Smart dual-host config loader with 6-hour local cache (zero server load!)
+  if (location.protocol.startsWith("http") && !cfg.hasFirebase) {
+    let loadedFromCache = false;
     try {
-      const res = await fetch("/.netlify/functions/get-config", { cache: "no-store" });
-      if (res.ok) {
-        const netCfg = await res.json();
-        if (netCfg.hasFirebase && netCfg.firebaseConfig) {
+      const cached = JSON.parse(SafeStorage.get("sirb_cfg_cache_v1") || "null");
+      if (cached && cached.ts && (Date.now() - cached.ts) < 6 * 3600 * 1000 && cached.data) {
+        const cData = cached.data;
+        if (cData.hasFirebase && cData.firebaseConfig) {
           cfg.hasFirebase = true;
-          cfg.firebaseConfig = netCfg.firebaseConfig;
+          cfg.firebaseConfig = cData.firebaseConfig;
         }
-        if (netCfg.onesignalAppId) cfg.onesignalAppId = netCfg.onesignalAppId;
-        cfg.hasPushSecret = Boolean(netCfg.hasPushSecret);
+        if (cData.onesignalAppId) cfg.onesignalAppId = cData.onesignalAppId;
+        cfg.hasPushSecret = Boolean(cData.hasPushSecret);
+        loadedFromCache = true;
       }
     } catch {}
+
+    if (!loadedFromCache) {
+      for (const ep of ["/api/get-config", "/.netlify/functions/get-config"]) {
+        try {
+          const res = await fetch(ep);
+          if (res.ok) {
+            const netCfg = await res.json();
+            if (netCfg && (netCfg.hasFirebase || netCfg.onesignalAppId)) {
+              if (netCfg.hasFirebase && netCfg.firebaseConfig) {
+                cfg.hasFirebase = true;
+                cfg.firebaseConfig = netCfg.firebaseConfig;
+              }
+              if (netCfg.onesignalAppId) cfg.onesignalAppId = netCfg.onesignalAppId;
+              cfg.hasPushSecret = Boolean(netCfg.hasPushSecret);
+              SafeStorage.set("sirb_cfg_cache_v1", JSON.stringify({ ts: Date.now(), data: netCfg }));
+              break;
+            }
+          }
+        } catch {}
+      }
+    }
   }
 
   cloud.hasPushSecret = cfg.hasPushSecret;
@@ -2647,16 +2670,24 @@ async function uploadFileToCloud(file, folder) {
   // 0) Try Cloudflare R2 Direct Upload first (supports large slides up to 100MB, zero egress fees!)
   if (location.protocol.startsWith("http") && file.size <= 250 * 1024 * 1024) {
     try {
-      const signRes = await fetch("/.netlify/functions/r2-upload", {
+      const r2Body = JSON.stringify({
+        fileName: file.name,
+        contentType: file.type || "application/octet-stream",
+        folder: folder || "course_files",
+        sizeBytes: file.size
+      });
+      let signRes = await fetch("/api/r2-upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          fileName: file.name,
-          contentType: file.type || "application/octet-stream",
-          folder: folder || "course_files",
-          sizeBytes: file.size
-        })
-      });
+        body: r2Body
+      }).catch(() => ({ ok: false, status: 404 }));
+      if (!signRes.ok && signRes.status === 404) {
+        signRes = await fetch("/.netlify/functions/r2-upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: r2Body
+        });
+      }
       if (signRes.ok) {
         const signed = await signRes.json();
         if (signed && signed.uploadUrl && signed.publicUrl) {
@@ -3003,19 +3034,27 @@ async function sendRealPushNotification({ title, message, targetType = "all", ta
 
   if (!location.protocol.startsWith("http")) return { ok: false, offline: true };
   try {
-    const res = await fetch("/.netlify/functions/send-push", {
+    const pushBody = JSON.stringify({
+      title,
+      message,
+      targetType,
+      targetValue,
+      targetUnids,
+      url: location.origin,
+      appIdOverride: cloud.onesignalAppId || undefined
+    });
+    let res = await fetch("/api/send-push", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title,
-        message,
-        targetType,
-        targetValue,
-        targetUnids,
-        url: location.origin,
-        appIdOverride: cloud.onesignalAppId || undefined
-      })
-    });
+      body: pushBody
+    }).catch(() => ({ ok: false, status: 404, json: async () => ({}) }));
+    if (!res.ok && res.status === 404) {
+      res = await fetch("/.netlify/functions/send-push", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: pushBody
+      });
+    }
     const data = await res.json().catch(() => ({}));
     return { ok: res.ok, data };
   } catch (e) {
@@ -7373,8 +7412,8 @@ function getAdminCloudSecurityTabHTML() {
       <div class="bg-card border border-theme rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h4 class="font-black text-base"><i class="fa-solid fa-cloud text-sky-400 ml-1"></i> حالة الربط السحابي والإشعارات الحقيقية (Netlify + Firebase + OneSignal)</h4>
-            <p class="text-[11px] text-muted mt-0.5">يُقرأ الإعداد تلقائياً من Environment Variables في Netlify، مع تفعيل المصادقة الصامتة (Anonymous Auth) لحماية قاعدة البيانات.</p>
+            <h4 class="font-black text-base"><i class="fa-solid fa-cloud text-sky-400 ml-1"></i> حالة الربط السحابي والإشعارات الحقيقية (Cloudflare Pages + Firebase + OneSignal + R2)</h4>
+            <p class="text-[11px] text-muted mt-0.5">يُقرأ الإعداد تلقائياً من Environment Variables في Cloudflare Pages (مع تخزين مؤقت 6 ساعات لتخفيف الضغط تماماً)، وتفعيل المصادقة الصامتة لحماية قاعدة البيانات.</p>
           </div>
           <button onclick="sendTestRealPush()" class="btn-accent text-xs py-2.5 px-4">
             <i class="fa-solid fa-bell-concierge"></i> إرسال إشعار حقيقي تجريبي الآن
@@ -7386,7 +7425,7 @@ function getAdminCloudSecurityTabHTML() {
             <div class="text-xs font-extrabold text-muted">قاعدة البيانات (Firebase Firestore)</div>
             <div class="mt-1.5 font-black text-sm ${cloud.hasFirebase ? "text-emerald-400" : "text-amber-400"}">
               <i class="fa-solid ${cloud.hasFirebase ? "fa-circle-check" : "fa-circle-pause"} ml-1"></i>
-              ${cloud.hasFirebase ? "متصل ومتزامن لحظياً" : "وضع محلي (أضف مفاتيح Firebase في Netlify)"}
+              ${cloud.hasFirebase ? "متصل ومتزامن لحظياً" : "وضع محلي (أضف مفاتيح Firebase في Cloudflare Pages)"}
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-soft border border-theme">
@@ -7400,7 +7439,7 @@ function getAdminCloudSecurityTabHTML() {
             <div class="text-xs font-extrabold text-muted">إشعارات الجوال (OneSignal Push)</div>
             <div class="mt-1.5 font-black text-sm ${cloud.hasOneSignal && cloud.hasPushSecret ? "text-emerald-400" : "text-amber-400"}">
               <i class="fa-solid ${cloud.hasOneSignal && cloud.hasPushSecret ? "fa-circle-check" : "fa-circle-pause"} ml-1"></i>
-              ${cloud.hasOneSignal && cloud.hasPushSecret ? "مفعّل بالكامل وجاهز للإرسال" : "أضف ONESIGNAL_APP_ID و REST API KEY في Netlify"}
+              ${cloud.hasOneSignal && cloud.hasPushSecret ? "مفعّل بالكامل وجاهز للإرسال" : "أضف ONESIGNAL_APP_ID و REST API KEY في Cloudflare Pages"}
             </div>
           </div>
         </div>
@@ -10314,4 +10353,4 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
-<!-- Sirb Nursing 45 v13 Unified Arabic Date Picker + Clean 3-Card Landing Bento + Sirb Identity + Home ECG/IV/Lanyard -->
+<!-- Sirb Nursing 45 v14 Cloudflare Pages Zero-Pressure Edition (Edge Cached Config + Native CF Functions for Push & R2 + Full v13 UI) -->
