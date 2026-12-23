@@ -1136,7 +1136,7 @@
           <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> جرّب المزايا
         </a>
         <button onclick="toggleTheme()" aria-label="تبديل المظهر" class="w-10 h-10 rounded-xl bg-soft border border-theme flex items-center justify-center sb-tactile">
-          <i class="theme-toggle-icon fa-solid fa-sun text-amber-400 text-base"></i>
+          <span class="theme-toggle-icon inline-flex items-center justify-center w-5 h-5"></span>
         </button>
         <button onclick="document.getElementById('login-name')?.focus();document.getElementById('login-card-box')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn-primary text-xs py-2.5 px-4 sb-tactile">
           <span>تسجيل الدخول</span>
@@ -1151,14 +1151,13 @@
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
       <!-- Right: Hero Pitch -->
       <div class="lg:col-span-7 space-y-5">
-        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-card border border-theme text-xs font-extrabold text-amber-400 shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          منصة طلابية رسمية • دفعة التمريض 45 — جامعة أم القرى
-        </div>
-
         <div class="flex items-center gap-4">
-          <div class="sirb-hero-badge nur45-badge w-20 h-20 rounded-3xl flex items-center justify-center border border-sky-400/25 shrink-0" style="background:#0f1a2c;">
-            <span class="nur45-mark nur45-float w-16 h-16" role="img" aria-label="شعار NUR45"></span>
+          <div class="sirb-hero-badge w-20 h-20 rounded-3xl flex items-center justify-center border border-sky-400/30 shrink-0 shadow-xl" style="background:#0f1a2c;">
+            <svg viewBox="0 0 100 100" class="w-14 h-14" role="img" aria-label="شعار سرب">
+              <path class="sirb-tier-1" d="M36 32 L50 20 L64 32" fill="none" stroke="#ffb347" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="sirb-tier-2" d="M18 54 L31 43 L44 54M56 54 L69 43 L82 54" fill="none" stroke="#4cb8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="sirb-tier-3" d="M6 78 L17 69 L28 78M72 78 L83 69 L94 78" fill="none" stroke="#7fd1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </div>
           <h1 class="text-3xl lg:text-5xl font-black leading-tight">
             خطوتك نحو <span class="text-emerald-400">النجاح</span> تبدأ من هنا
@@ -1168,20 +1167,6 @@
         <p class="text-sm lg:text-base text-muted leading-8 max-w-2xl font-semibold">
           كل ما يحتاجه طالب وطالبة التمريض في مكان واحد مخصص لشعبتك: المقررات والسلايدات، المقاطع، التجميعات، بنك الأسئلة، الجداول والتذكيرات، وأدوات التدريب السريري وبطاقة علاماتك الحيوية.
         </p>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="px-3.5 py-2 rounded-2xl bg-card border border-theme text-xs font-extrabold flex items-center gap-2"><i class="fa-solid fa-droplet text-sky-400"></i> حاسبة التقطير السريري</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-card border border-theme text-xs font-extrabold flex items-center gap-2"><i class="fa-solid fa-fire text-rose-400"></i> بنك أسئلتي الصعبة</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-card border border-theme text-xs font-extrabold flex items-center gap-2"><i class="fa-solid fa-calendar-plus text-sky-400"></i> تصدير للتقويم (.ics)</span>
-          <span class="px-3.5 py-2 rounded-2xl bg-card border border-theme text-xs font-extrabold flex items-center gap-2"><i class="fa-solid fa-id-badge text-emerald-400"></i> بطاقة العلامات الحيوية</span>
-        </div>
-
-        <div class="pt-1 flex flex-wrap items-center gap-3">
-          <a href="#landing-bento" class="btn-accent text-xs py-3 px-5 sb-tactile">
-            <i class="fa-solid fa-hand-pointer"></i> جرّب البطاقات التفاعلية بالأسفل
-          </a>
-          <span class="text-[11px] text-muted font-bold"><i class="fa-solid fa-shield-halved text-emerald-400 ml-1"></i> دخول مخصص لطلبة الدفعة بالرقم الجامعي</span>
-        </div>
       </div>
 
       <!-- Left: Real Sirb Login Card (Exact IDs & handleLogin preserved) -->
@@ -1522,7 +1507,7 @@
               <i class="fa-solid fa-palette"></i> جرّب ثيمات سرب مباشرة
             </span>
             <button type="button" onclick="toggleTheme()" class="px-2.5 py-1 rounded-xl bg-soft border border-theme text-[10px] font-black hover:border-amber-400 sb-tactile">
-              <i class="theme-toggle-icon fa-solid fa-sun text-amber-400 ml-1"></i> فاتح / داكن
+              <span class="theme-toggle-icon inline-flex items-center justify-center w-4 h-4 ml-1 align-middle"></span> فاتح / داكن
             </button>
           </div>
 
@@ -1716,7 +1701,7 @@
           <i class="fa-solid fa-magnifying-glass"></i>
         </button>
         <button onclick="toggleTheme()" aria-label="تبديل المظهر" class="w-10 h-10 rounded-xl bg-soft border border-theme flex items-center justify-center hover:scale-105 transition">
-          <i class="theme-toggle-icon fa-solid fa-sun text-amber-400"></i>
+          <span class="theme-toggle-icon inline-flex items-center justify-center w-5 h-5"></span>
         </button>
         <div class="relative">
           <button onclick="toggleNotificationsDropdown()" aria-label="التنبيهات" class="w-10 h-10 rounded-xl bg-soft border border-theme flex items-center justify-center relative hover:scale-105 transition">
@@ -2217,6 +2202,8 @@ function defaultSharedState() {
 
   return {
     version: 3,
+    termConfig: { name: "الفصل الدراسي الحالي", planTermId: "y1t2", endDate: "" },
+    termArchive: [],
     courses: [
       {
         id: "c_nur1401", code: "NUR1401", name: "أساسيات التمريض (1)", credits: 5, instructor: "د. أحمد الحربي",
@@ -3907,7 +3894,8 @@ function renderAppShell() {
   document.getElementById("nav-card-badge").textContent = metrics.pct + "%";
 
   // Header scope pill
-  document.getElementById("header-scope-pill").textContent = `${BATCH_NAME} • ${activeSection()}`;
+  const termTitlePill = (shared.termConfig && shared.termConfig.name) ? ` • ${shared.termConfig.name}` : "";
+  document.getElementById("header-scope-pill").textContent = `${BATCH_NAME} • ${activeSection()}${termTitlePill}`;
   updateCloudBadge();
 
   // Urgent Banner
@@ -4060,8 +4048,12 @@ function getHomeHTML() {
 
         <!-- Animated Sirb Logo -->
         <div class="lg:col-span-2 flex justify-center">
-          <div class="sirb-hero-badge nur45-badge w-28 h-28 rounded-3xl flex items-center justify-center border border-sky-400/25" style="background:#0f1a2c;">
-            <span class="nur45-mark nur45-float w-24 h-24" role="img" aria-label="شعار NUR45"></span>
+          <div class="sirb-hero-badge w-28 h-28 rounded-3xl flex items-center justify-center border border-sky-400/30 shadow-2xl" style="background:#0f1a2c;">
+            <svg viewBox="0 0 100 100" class="w-20 h-20" role="img" aria-label="شعار سرب">
+              <path class="sirb-tier-1" d="M36 32 L50 20 L64 32" fill="none" stroke="#ffb347" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="sirb-tier-2" d="M18 54 L31 43 L44 54M56 54 L69 43 L82 54" fill="none" stroke="#4cb8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="sirb-tier-3" d="M6 78 L17 69 L28 78M72 78 L83 69 L94 78" fill="none" stroke="#7fd1ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </div>
         </div>
 
@@ -4130,7 +4122,7 @@ function getHomeHTML() {
         <span class="text-[11px] text-muted font-bold">تفاعل مباشر مع مقرراتك وبطاقتك وإنجازك</span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Live Bento 1: Real Courses Expandable Spring Wallet -->
         <div class="sb-card p-4 flex flex-col justify-between gap-2.5" data-sb-wallet="home">
           <div class="sb-wallet-header flex items-center justify-between gap-2 pb-1">
@@ -4172,9 +4164,12 @@ function getHomeHTML() {
 
         <!-- Live Bento 2: Real Swinging Pendulum Student Lanyard Badge -->
         <div class="sb-card p-4 flex flex-col justify-between gap-2">
-          <div class="flex items-center justify-between text-[11px] font-extrabold">
-            <span class="text-amber-400"><i class="fa-solid fa-id-badge ml-1"></i>بطاقتك المعلّقة</span>
-            <button type="button" onclick="navigateTo('card')" class="text-emerald-400 hover:underline">التفاصيل ←</button>
+          <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold">
+            <span class="text-amber-400"><i class="fa-solid fa-id-badge ml-1"></i>بطاقة الطالب</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="sbKickPendulum('home-pendulum')" class="px-2 py-0.5 rounded-lg bg-soft border border-theme text-[10px] text-muted hover:text-emerald-400 transition">حرّك البطاقة</button>
+              <button type="button" onclick="navigateTo('card')" class="text-emerald-400 hover:underline">التفاصيل ←</button>
+            </div>
           </div>
           <div class="sb-lanyard-stage" data-sb-pendulum="home-pendulum">
             <div class="sb-pendulum-pivot" data-pendulum-pivot>
@@ -4194,6 +4189,79 @@ function getHomeHTML() {
                   <div class="p-1 rounded-lg bg-white/10"><div class="text-[11px] font-black text-amber-300">${m.pct}%</div><div class="text-[9px] text-white/70">الجاهزية</div></div>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Bento 3A: Live Interactive ECG Vital Signs Monitor -->
+        <div class="sb-card p-4 flex flex-col justify-between gap-3" data-sb-ecg="home">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-xs flex items-center gap-1.5 text-emerald-400">
+              <i class="fa-solid fa-heart-pulse sb-heart-beat" data-ecg-heart></i> شاشة العلامات الحيوية
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-black" data-ecg-status>طبيعي مستقر</span>
+          </div>
+
+          <div class="sb-ecg-box p-3 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-black">
+              <span class="text-emerald-400" data-ecg-bpm>76 BPM</span>
+              <span class="text-sky-400" data-ecg-spo2>SpO2 99%</span>
+              <span class="text-amber-300" data-ecg-bp>118/76</span>
+            </div>
+            <svg viewBox="0 0 320 62" class="w-full h-14 overflow-visible" aria-hidden="true">
+              <path class="sb-ecg-path" data-ecg-path d="M0 34 L48 34 L58 26 L66 34 L76 34 L82 40 L90 8 L98 54 L106 34 L122 34 L132 23 L144 34 L196 34 L206 26 L214 34 L224 34 L230 40 L238 8 L246 54 L254 34 L270 34 L280 23 L292 34 L320 34" fill="none" stroke="#39ff88" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="sbSetEcgMode('home',0,this)" class="sb-ecg-btn py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-[10px] font-black sb-tactile">هادي 76</button>
+            <button type="button" onclick="sbSetEcgMode('home',1,this)" class="sb-ecg-btn py-1.5 rounded-xl bg-soft border border-theme text-[10px] font-extrabold text-muted hover:text-white sb-tactile">مذاكرة 108</button>
+            <button type="button" onclick="sbSetEcgMode('home',2,this)" class="sb-ecg-btn py-1.5 rounded-xl bg-soft border border-theme text-[10px] font-extrabold text-muted hover:text-white sb-tactile">فاينل 132</button>
+          </div>
+        </div>
+
+        <!-- Live Bento 3B: Live Interactive Nursing IV Drip Rate Calculator -->
+        <div class="sb-card p-4 flex flex-col justify-between gap-3" data-sb-iv="home">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-xs flex items-center gap-1.5 text-sky-400">
+              <i class="fa-solid fa-droplet"></i> حاسبة التقطير الوريدي (IV Drip)
+            </span>
+            <span class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-300 text-[10px] font-black">أداة سريرية</span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <div class="sb-iv-chamber" title="سرعة التقطير الحية">
+              <div class="sb-iv-nozzle"></div>
+              <div class="sb-iv-drop" data-iv-drop style="--drip-dur: 1.44s;"></div>
+            </div>
+            <div class="flex-1 space-y-2">
+              <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="p-2 rounded-2xl bg-soft border border-theme">
+                  <div class="text-lg font-black text-sky-400 tabular-nums" data-iv-gtt>42</div>
+                  <div class="text-[9.5px] font-bold text-muted">نقطة / دقيقة</div>
+                </div>
+                <div class="p-2 rounded-2xl bg-soft border border-theme">
+                  <div class="text-lg font-black text-emerald-400 tabular-nums" data-iv-mlh>125</div>
+                  <div class="text-[9.5px] font-bold text-muted">مل / ساعة</div>
+                </div>
+              </div>
+              <div class="space-y-1 text-[10px] font-bold">
+                <div class="flex items-center justify-between">
+                  <span class="text-muted">الحجم: <b class="text-sky-300" data-iv-vol-lbl>1000 ml</b></span>
+                  <span class="text-muted">المدة: <b class="text-amber-300" data-iv-hrs-lbl>8 س</b></span>
+                </div>
+                <input type="range" min="100" max="2000" step="100" value="1000" oninput="sbCalcIV('home')" data-iv-vol class="w-full accent-sky-400 h-1.5 cursor-pointer">
+                <input type="range" min="1" max="24" step="1" value="8" oninput="sbCalcIV('home')" data-iv-hrs class="w-full accent-emerald-400 h-1.5 cursor-pointer">
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-theme">
+            <span class="text-[10px] text-muted font-bold">معامل التقطير:</span>
+            <div class="flex gap-1">
+              <button type="button" onclick="sbSetIvFactor('home',15,this)" class="sb-iv-fbtn px-2 py-1 rounded-lg bg-soft border border-theme text-[10px] font-black text-muted">15</button>
+              <button type="button" onclick="sbSetIvFactor('home',20,this)" class="sb-iv-fbtn px-2 py-1 rounded-lg bg-sky-500 text-slate-950 text-[10px] font-black">20</button>
+              <button type="button" onclick="sbSetIvFactor('home',60,this)" class="sb-iv-fbtn px-2 py-1 rounded-lg bg-soft border border-theme text-[10px] font-black text-muted">60</button>
             </div>
           </div>
         </div>
@@ -4496,7 +4564,33 @@ function getCoursesGridHTML() {
             </div>
           </div>`;
       }).join("")}
-    </div>`;
+    </div>
+    ${(Array.isArray(shared.termArchive) && shared.termArchive.length) ? `
+      <section class="bg-card border border-theme rounded-3xl p-5 space-y-3">
+        <details>
+          <summary class="cursor-pointer font-black text-sm text-sky-400 flex items-center justify-between select-none">
+            <span><i class="fa-solid fa-box-archive ml-1.5"></i>أرشيف مقررات الأترام السابقة (${shared.termArchive.length})</span>
+            <i class="fa-solid fa-chevron-down text-xs"></i>
+          </summary>
+          <div class="space-y-4 mt-4">
+            ${shared.termArchive.map((ar) => `
+              <div class="p-4 rounded-2xl bg-soft border border-theme space-y-2.5">
+                <div class="font-black text-xs text-amber-400">${escapeHTML(ar.name)}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                  ${(ar.courses || []).map((ac) => `
+                    <div class="p-3 rounded-xl bg-card border border-theme space-y-1.5">
+                      <div class="flex items-center justify-between text-[10px] font-black">
+                        <span class="text-emerald-400">${escapeHTML(ac.code)}</span>
+                        <span class="text-muted">${(ac.items || []).length} ملف</span>
+                      </div>
+                      <div class="font-extrabold text-xs">${escapeHTML(ac.name)}</div>
+                    </div>`).join("")}
+                </div>
+              </div>`).join("")}
+          </div>
+        </details>
+      </section>
+    ` : ""}`;
 }
 
 function getCourseDetailHTML(courseId) {
@@ -6547,7 +6641,86 @@ function getAdminTermCoursesTabHTML() {
     </optgroup>
   `).join("");
 
+  const tc = shared.termConfig || { name: "الفصل الدراسي الحالي", planTermId: "y1t2", endDate: "" };
+  const curIdx = UQU_STUDY_PLAN.findIndex((t) => t.id === tc.planTermId);
+  const suggestedNext = UQU_STUDY_PLAN[curIdx >= 0 && curIdx + 1 < UQU_STUDY_PLAN.length ? curIdx + 1 : 1] || UQU_STUDY_PLAN[0];
+  let termStatusBanner = "";
+  if (tc.endDate) {
+    const endMs = new Date(tc.endDate + "T23:59:59").getTime();
+    const daysLeft = Math.ceil((endMs - Date.now()) / 86400000);
+    if (daysLeft <= 0) {
+      termStatusBanner = `<div class="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-black flex flex-wrap items-center justify-between gap-2"><span><i class="fa-solid fa-flag-checkered ml-1.5"></i>انتهى موعد الترم الحالي (${formatArabicDate(tc.endDate)}) — يمكنك الآن أرشفة مواده والانتقال للترم الجديد بضغطة زر!</span></div>`;
+    } else if (daysLeft <= 14) {
+      termStatusBanner = `<div class="p-3 rounded-2xl bg-sky-500/15 border border-sky-500/35 text-sky-300 text-xs font-extrabold"><i class="fa-regular fa-clock ml-1.5"></i>متبقي ${daysLeft} يوم على نهاية الترم الحالي (${formatArabicDate(tc.endDate)}).</div>`;
+    }
+  }
+  const archList = Array.isArray(shared.termArchive) ? shared.termArchive : [];
+
   return `
+    ${isFounder() ? `
+    <div class="bg-card border border-theme rounded-3xl p-5 space-y-4 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h4 class="font-black text-base flex items-center gap-2"><i class="fa-solid fa-calendar-check text-amber-400"></i> إدارة الفصل الدراسي والانتقال للترم التالي</h4>
+          <p class="text-[11px] text-muted mt-0.5">حدد تاريخ نهاية الترم ليُنبّهك الموقع تلقائياً، وعند انتهائه انقل الدفعة للترم التالي بضغطة زر مع أرشفة كل الملفات.</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-xs font-black">${escapeHTML(tc.name || "الفصل الحالي")}</span>
+      </div>
+      ${termStatusBanner}
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <form onsubmit="saveTermSettings(event)" class="p-4 rounded-2xl bg-soft border border-theme space-y-3">
+          <div class="text-xs font-black text-emerald-400"><i class="fa-solid fa-sliders ml-1"></i> إعدادات الترم الحالي والتنبيه التلقائي</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-muted mb-1">اسم الترم الظاهر بالمنصة</label>
+              <input id="term-cfg-name" type="text" required value="${escapeHTML(tc.name || "")}" class="sirb-input text-xs py-2" placeholder="مثال: الفصل الثاني 1448">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-muted mb-1">تاريخ نهاية الترم (للتنبيه التلقائي)</label>
+              <input id="term-cfg-end" type="date" value="${escapeHTML(tc.endDate || "")}" class="sirb-input text-xs py-2" dir="ltr">
+            </div>
+          </div>
+          <button type="submit" class="btn-primary w-full py-2.5 text-xs"><i class="fa-solid fa-floppy-disk"></i> حفظ بيانات الترم الحالي</button>
+        </form>
+
+        <form onsubmit="transitionToNextTerm(event)" class="p-4 rounded-2xl bg-soft border border-amber-500/30 space-y-3">
+          <div class="text-xs font-black text-amber-400"><i class="fa-solid fa-forward-step ml-1"></i> الانتقال السريع إلى ترم جديد (بضغطة زر)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-muted mb-1">اختر الترم التالي من خطة التمريض</label>
+              <select id="term-next-plan" class="sirb-input text-xs py-2">
+                ${UQU_STUDY_PLAN.map((t) => `<option value="${t.id}" ${t.id === suggestedNext.id ? "selected" : ""}>${escapeHTML(t.title)} (${t.courses.length} مواد)</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-muted mb-1">تاريخ نهاية الترم الجديد (اختياري)</label>
+              <input id="term-next-end" type="date" class="sirb-input text-xs py-2" dir="ltr">
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 text-[11px] font-bold">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="term-do-archive" type="checkbox" checked class="accent-emerald-500"> أرشفة مواد الترم الحالي (تبقى متاحة للطلاب)</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input id="term-clear-old" type="checkbox" checked class="accent-amber-500"> تصفير اختبارات وجدول الترم القديم</label>
+          </div>
+          <button type="submit" class="btn-accent w-full py-2.5 text-xs"><i class="fa-solid fa-rocket"></i> أرشفة الحالي والانتقال للترم الجديد</button>
+        </form>
+      </div>
+      ${archList.length ? `
+        <details class="pt-2 border-t border-theme">
+          <summary class="cursor-pointer text-xs font-black text-sky-400">أرشيف الأترام السابقة (${archList.length})</summary>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-3">
+            ${archList.map((ar) => `
+              <div class="p-3 rounded-2xl bg-soft border border-theme flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-black text-xs">${escapeHTML(ar.name)}</div>
+                  <div class="text-[10px] text-muted">${(ar.courses || []).length} مقرر • أُرشف في ${new Date(ar.archivedAt).toLocaleDateString("ar-SA")}</div>
+                </div>
+                <button type="button" onclick="deleteArchivedTerm('${ar.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 text-[10px] font-black hover:bg-rose-500 hover:text-white">حذف</button>
+              </div>`).join("")}
+          </div>
+        </details>` : ""}
+    </div>
+    ` : ""}
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="lg:col-span-5 bg-card border border-theme rounded-3xl p-5 space-y-4">
         <h4 class="font-black text-base"><i class="fa-solid fa-plus-circle text-emerald-400 ml-1"></i> إضافة مادة للترم الحالي</h4>
@@ -6598,6 +6771,79 @@ function getAdminTermCoursesTabHTML() {
       </div>
     </div>
   `;
+}
+
+function saveTermSettings(ev) {
+  ev.preventDefault();
+  if (!isFounder()) return;
+  const name = document.getElementById("term-cfg-name")?.value.trim() || "الفصل الدراسي الحالي";
+  const endDate = document.getElementById("term-cfg-end")?.value || "";
+  shared.termConfig = Object.assign({}, shared.termConfig || {}, { name, endDate });
+  persistShared(true);
+  renderAppShell();
+  showToast("تم حفظ اسم وتاريخ نهاية الترم بنجاح!", "success");
+}
+
+function transitionToNextTerm(ev) {
+  ev.preventDefault();
+  if (!isFounder()) return;
+  const nextId = document.getElementById("term-next-plan")?.value;
+  const nextEnd = document.getElementById("term-next-end")?.value || "";
+  const doArchive = Boolean(document.getElementById("term-do-archive")?.checked);
+  const clearOld = Boolean(document.getElementById("term-clear-old")?.checked);
+  const planTerm = UQU_STUDY_PLAN.find((t) => t.id === nextId);
+  if (!planTerm) return;
+
+  if (!confirm(`هل أنت متأكد من الانتقال إلى «${planTerm.title}»؟\nسيتم استبدال مواد الترم الحالية بمواد الترم الجديد (${planTerm.courses.length} مواد) مع الاحتفاظ بجميع الطلاب والليدرات وإنجازات الخطة.`)) return;
+
+  if (doArchive && Array.isArray(shared.courses) && shared.courses.length) {
+    if (!Array.isArray(shared.termArchive)) shared.termArchive = [];
+    shared.termArchive.unshift({
+      id: genId("arch"),
+      name: (shared.termConfig && shared.termConfig.name) || "ترم سابق",
+      archivedAt: Date.now(),
+      courses: JSON.parse(JSON.stringify(shared.courses))
+    });
+  }
+
+  shared.courses = planTerm.courses.map((c) => ({
+    id: genId("crs"),
+    code: c.code,
+    name: c.name,
+    credits: Number(c.credits || 0),
+    instructor: "كلية التمريض — جامعة أم القرى",
+    items: []
+  }));
+
+  if (clearOld) {
+    shared.exams = [];
+    shared.assignments = [];
+    shared.weeklySchedule = [];
+    shared.termSchedules = {};
+  }
+
+  shared.termConfig = { name: planTerm.title, planTermId: planTerm.id, endDate: nextEnd };
+  shared.urgentAnnouncements.unshift({
+    id: genId("an"),
+    text: `بداية فصل دراسي جديد: ${planTerm.title} — تم تحديث مقررات الترم تلقائياً، بالتوفيق يا أبطال دفعة 45!`,
+    section: "الكل",
+    createdAt: Date.now(),
+    by: ui.currentUser.name
+  });
+  addSecurityLog("انتقال لترم جديد", ui.currentUser.name, `تم الانتقال إلى ${planTerm.title}`);
+  persistShared(true);
+  renderAppShell();
+  if (typeof sbBurstGlobalConfetti === "function") sbBurstGlobalConfetti();
+  showToast(`تم الانتقال إلى ${planTerm.title} وتحميل ${planTerm.courses.length} مقررات بنجاح!`, "success");
+}
+
+function deleteArchivedTerm(archId) {
+  if (!isFounder()) return;
+  if (!confirm("حذف هذا الترم من الأرشيف نهائياً؟")) return;
+  shared.termArchive = (shared.termArchive || []).filter((a) => a.id !== archId);
+  persistShared(true);
+  renderCurrentPage();
+  showToast("تم حذف الترم من الأرشيف", "info");
 }
 
 function quickImportCourse() {
@@ -7465,8 +7711,11 @@ function applyTheme(theme) {
   ui.theme = theme === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", ui.theme);
   SafeStorage.set("sirb_theme_pref", ui.theme);
+  const daySVG = `<svg viewBox="0 0 24 24" class="w-full h-full text-amber-300 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity=".22"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>`;
+  const nightSVG = `<svg viewBox="0 0 24 24" class="w-full h-full text-sky-700 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 14.4A8.5 8.5 0 0 1 9.6 3.8a8.5 8.5 0 1 0 10.6 10.6Z" fill="currentColor" fill-opacity=".18"/><path d="M17.5 4.5v2M16.5 5.5h2"/></svg>`;
   document.querySelectorAll(".theme-toggle-icon").forEach((ic) => {
-    ic.className = `theme-toggle-icon fa-solid ${ui.theme === "dark" ? "fa-sun text-amber-400" : "fa-moon text-slate-700"} text-base`;
+    ic.innerHTML = ui.theme === "dark" ? daySVG : nightSVG;
+    ic.style.transform = ui.theme === "dark" ? "rotate(0deg)" : "rotate(-12deg)";
   });
 }
 
@@ -10105,7 +10354,7 @@ function sbAnimateMainEntrance() {
   });
 }
 
-const sbIvFactors = { landing: 20, clinical: 20 };
+const sbIvFactors = { landing: 20, home: 20, clinical: 20 };
 
 function sbSetEcgMode(key, modeIdx, btn) {
   const card = document.querySelector(`[data-sb-ecg="${key}"]`);
@@ -10205,6 +10454,7 @@ function sirbInitBentoWidgets() {
   sbInitWalletTouchPeek();
   sbAnimateMainEntrance();
   sbCalcIV("landing");
+  sbCalcIV("home");
   sbCalcIV("clinical");
   tickLiveCountdowns();
   updatePomodoroDOM();
@@ -10220,4 +10470,4 @@ window.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
-<!-- Sirb Nursing 45 v11 Clean Bento Build (Original Study Page + Bento Universe + ECG + IV Drip + Exam Flip-Clock + Full Hanging Card + Wallet Peek + WrongQs + ICS + R2 250MB + Kick Fix) -->
+<!-- Sirb Nursing 45 v12 Sirb Identity + Home ECG/IV/Lanyard Bento + Smart Day/Night SVG + Term Transition Manager -->
