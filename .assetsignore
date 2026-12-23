@@ -1,0 +1,12 @@
+functions
+functions/**
+netlify
+netlify/**
+worker.js
+wrangler.jsonc
+wrangler.toml
+netlify.toml
+README.md
+.assetsignore
+.git
+.github
