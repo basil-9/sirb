@@ -40,6 +40,8 @@ export async function onRequestPost({ request, env }) {
       url
     };
 
+    let usedDefaultSegment = false;
+
     if (targetType === "section" && targetValue && targetValue !== "الكل") {
       payload.filters = [
         { field: "tag", key: "section", relation: "=", value: targetValue }
@@ -66,22 +68,34 @@ export async function onRequestPost({ request, env }) {
       });
       payload.filters = filters;
     } else {
-      payload.included_segments = ["Subscribed Users"];
+      payload.included_segments = ["Total Subscriptions"];
+      usedDefaultSegment = true;
     }
 
     // OneSignal v2 keys start with "os_v2_" and use "Key ", legacy keys use "Basic "
     const authHeader = restKey.startsWith("os_v2_") ? `Key ${restKey}` : `Basic ${restKey}`;
 
-    const osRes = await fetch("https://api.onesignal.com/notifications", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Authorization": authHeader
-      },
-      body: JSON.stringify(payload)
-    });
+    const sendToOneSignal = async (bodyObj) => {
+      const res = await fetch("https://api.onesignal.com/notifications", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json; charset=utf-8",
+          "Authorization": authHeader
+        },
+        body: JSON.stringify(bodyObj)
+      });
+      const json = await res.json().catch(() => ({}));
+      return { res, json };
+    };
 
-    const data = await osRes.json().catch(() => ({}));
+    let { res: osRes, json: data } = await sendToOneSignal(payload);
+
+    // Fallback to legacy segment name if needed
+    if (usedDefaultSegment && (!osRes.ok || (!data.id && data.errors))) {
+      payload.included_segments = ["Subscribed Users"];
+      ({ res: osRes, json: data } = await sendToOneSignal(payload));
+    }
+
     return jsonRes({ ok: osRes.ok, data }, osRes.ok ? 200 : osRes.status);
   } catch (err) {
     return jsonRes({ ok: false, error: err && err.message ? err.message : "Push failed" }, 500);
