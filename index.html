@@ -54,7 +54,7 @@
 <!-- ==================== SIRB SPRING BENTO UI & GLOBAL MOTION ENGINE ==================== -->
 <link rel="stylesheet" href="./css/sirb-bento-motion.css" id="sirb-bento-motion">
 
-<link rel="stylesheet" href="./css/sirb-upgrades.css" id="sirb-upgrades-css">
+<link rel="stylesheet" href="./css/sirb-upgrades.css?v=2" id="sirb-upgrades-css">
 </head>
 <body>
 
@@ -73,19 +73,10 @@
         </div>
         <div>
           <div class="font-black text-base leading-tight">سرب</div>
-          <div class="text-[11px] text-muted font-bold">دفعة التمريض 45 • جامعة أم القرى</div>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="toggleTheme()" aria-label="تبديل المظهر" class="w-10 h-10 rounded-xl bg-soft border border-theme flex items-center justify-center sb-tactile">
-          <span class="theme-toggle-icon inline-flex items-center justify-center w-5 h-5"></span>
-        </button>
-        <button onclick="document.getElementById('login-name')?.focus();document.getElementById('login-card-box')?.scrollIntoView({behavior:'smooth',block:'center'})" class="btn-primary text-xs py-2.5 px-4 sb-tactile">
-          <span>تسجيل الدخول</span>
-          <i class="fa-solid fa-arrow-left"></i>
-        </button>
-      </div>
+
     </div>
   </nav>
 
@@ -300,7 +291,7 @@
     </section>
 
     <footer class="text-center pt-4 pb-6 border-t border-theme text-xs text-muted font-bold">
-      منصة سرب — دفعة التمريض 45 • كلية التمريض، جامعة أم القرى
+      منصة سرب
     </footer>
   </div>
 </div>
@@ -819,7 +810,7 @@
 <script id="sirb-arch-js" src="./js/sirb-arch.js"></script>
 <script id="sirb-identity-js" src="./js/sirb-identity.js"></script>
 <script id="sirb-nurse-js" src="./js/sirb-nurse.js"></script>
-<script id="sirb-upgrades-js" src="./js/sirb-upgrades.js"></script>
+<script id="sirb-upgrades-js" src="./js/sirb-upgrades.js?v=2"></script>
 </body>
 </html>
 <!-- Sirb Nursing 45 v14 Cloudflare Workers Merged + Full Interactive Home Workspace + Weekly Schedule Priority + Clean Themes -->

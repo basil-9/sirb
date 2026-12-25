@@ -5,7 +5,7 @@
 // 3) Redesigned Goals number steppers in "أهدافي وملاحظاتي"
 // 4) Remove "مكتبتي" & "الإعدادات" from navigation
 // 5) Move "مخطط المذاكرة" completely inside "أهدافي وملاحظاتي" + Personal Notes
-// 6) Authentic Dithered Pixel-Art Day Scene inside "يومك الحين"
+// 6) Exact Glen Orrin Dithered Pixel-Art Weather Card inside "يومك الحين"
 // ============================================================================
 (function sirbUpgradesInit() {
   if (typeof AR_SEC === "undefined" || typeof NV_BY === "undefined") return;
@@ -32,13 +32,7 @@
         "مخفي": "Hidden",
         "ملاحظاتي السريعة": "My Quick Notes",
         "إضافة ملاحظة": "Add Note",
-        "ما أضفت ملاحظات سريعة بعد.": "No quick notes added yet.",
-        "الوقت الحالي": "Now",
-        "صباح باكر": "Morning mist",
-        "نهار مشرق": "Sunny",
-        "أجواء ماطرة": "Light rain",
-        "وقت الغروب": "Sunset",
-        "ليل هادئ": "Calm night"
+        "ما أضفت ملاحظات سريعة بعد.": "No quick notes added yet."
       });
     }
   } catch (e) {}
@@ -49,13 +43,11 @@
       NV_P.sliders = '<path d="M4 6h16M4 12h16M4 18h16"/><circle class="f" cx="9" cy="6" r="2.2"/><circle cx="9" cy="6" r="2.2"/><circle class="f" cx="15" cy="12" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle class="f" cx="11" cy="18" r="2.2"/><circle cx="11" cy="18" r="2.2"/>';
     }
 
-    // Rename "أهدافي" -> "أهدافي وملاحظاتي"
     if (NV_BY["hub:goals"]) {
       NV_BY["hub:goals"].l = "أهدافي وملاحظاتي";
       NV_BY["hub:goals"].w = "اهداف ملاحظات مخطط المذاكرة اسبوعية goals notes planner";
     }
 
-    // Redirect old planner/library routes cleanly into "أهدافي وملاحظاتي"
     if (NV_BY["hub:planner"]) {
       NV_BY["hub:planner"].in = 1;
       NV_BY["hub:planner"].l = "أهدافي وملاحظاتي";
@@ -64,7 +56,6 @@
     if (NV_BY["hub:library"]) NV_BY["hub:library"].in = 1;
     if (NV_BY["settings"]) NV_BY["settings"].in = 1;
 
-    // Add "تخصيص الرئيسية" under "مساحتي"
     if (!NV_BY["home-layout"]) {
       const entry = {
         k: "home-layout",
@@ -78,22 +69,18 @@
       NV_BY["home-layout"] = entry;
     }
 
-    // Remove hub:planner from "التقويم والمهام"
     const calSec = AR_SEC.find((s) => s.k === "cal");
     if (calSec) calSec.s = calSec.s.filter((k) => k !== "hub:planner");
 
-    // Remove hub:library from "المذاكرة والأدوات"
     const toolsSec = AR_SEC.find((s) => s.k === "tools");
     if (toolsSec) toolsSec.s = toolsSec.s.filter((k) => k !== "hub:library");
 
-    // Remove settings & hub:library from "مساحتي" and add "home-layout"
     const meSec = AR_SEC.find((s) => s.k === "me");
     if (meSec) {
       meSec.s = meSec.s.filter((k) => k !== "settings" && k !== "hub:library");
       if (!meSec.s.includes("home-layout")) meSec.s.push("home-layout");
     }
 
-    // Remove deleted entries from Home shortcuts
     if (Array.isArray(HM_TOOLS)) {
       for (let i = HM_TOOLS.length - 1; i >= 0; i--) {
         if (HM_TOOLS[i] === "hub:library" || HM_TOOLS[i] === "hub:planner" || HM_TOOLS[i] === "settings") {
@@ -102,7 +89,6 @@
       }
     }
 
-    // Update sp-hub tabs & aliases (planner & library -> goals)
     if (typeof GM_TABS !== "undefined" && Array.isArray(GM_TABS)) {
       for (let i = GM_TABS.length - 1; i >= 0; i--) {
         const key = GM_TABS[i][0];
@@ -339,8 +325,6 @@
         desired.push(el);
         if (item.visible) visibleOrder.push(item.id);
       });
-      // Only touch DOM order when actual child order differs from desired order
-      // (avoids triggering MutationObserver infinite microtask loops on #main-content)
       const desiredSet = new Set(desired);
       const currentOrder = [...main.children].filter((el) => desiredSet.has(el));
       const needsReorder = desired.some((el, i) => currentOrder[i] !== el);
@@ -349,7 +333,6 @@
         desired.forEach((el) => frag.appendChild(el));
         main.appendChild(frag);
       }
-      // Detach overlapping negative margin on .hm-quick if it's no longer right after hero
       const quickEl = byId.get("quick");
       if (quickEl) {
         const heroIdx = visibleOrder.indexOf("hero");
@@ -449,7 +432,7 @@
     foot.before(wrap);
   }
 
-  // ---------- 6. Authentic Dithered Pixel-Art Day Scene inside "يومك الحين" ----------
+  // ---------- 6. Exact Glen Orrin Dithered Pixel-Art Weather Card ----------
   let daySceneRaf = 0;
 
   const BAYER4 = [
@@ -457,6 +440,160 @@
     [12,  4, 14,  6],
     [ 3, 11,  1,  9],
     [15,  7, 13,  5]
+  ];
+
+  // Chunky 7x10 retro pixel bitmap font for temperature digits
+  const PX_DIGITS = {
+    "0": [
+      ".#####.",
+      "#######",
+      "##...##",
+      "##...##",
+      "##...##",
+      "##...##",
+      "##...##",
+      "##...##",
+      "#######",
+      ".#####."
+    ],
+    "1": [
+      "..###..",
+      ".####..",
+      "#####..",
+      "...##..",
+      "...##..",
+      "...##..",
+      "...##..",
+      "...##..",
+      "#######",
+      "#######"
+    ],
+    "2": [
+      ".#####.",
+      "#######",
+      "##...##",
+      ".....##",
+      "....##.",
+      "..###..",
+      ".##....",
+      "##.....",
+      "#######",
+      "#######"
+    ],
+    "3": [
+      ".#####.",
+      "#######",
+      ".....##",
+      ".....##",
+      "..####.",
+      "..####.",
+      ".....##",
+      "##...##",
+      "#######",
+      ".#####."
+    ],
+    "4": [
+      "....##.",
+      "...###.",
+      "..####.",
+      ".##.##.",
+      "##..##.",
+      "#######",
+      "#######",
+      "....##.",
+      "....##.",
+      "....##."
+    ],
+    "5": [
+      "#######",
+      "#######",
+      "##.....",
+      "######.",
+      "#######",
+      ".....##",
+      ".....##",
+      "##...##",
+      "#######",
+      ".#####."
+    ],
+    "6": [
+      ".#####.",
+      "#######",
+      "##.....",
+      "######.",
+      "#######",
+      "##...##",
+      "##...##",
+      "##...##",
+      "#######",
+      ".#####."
+    ],
+    "7": [
+      "#######",
+      "#######",
+      ".....##",
+      "....##.",
+      "...##..",
+      "..##...",
+      "..##...",
+      "..##...",
+      "..##...",
+      "..##..."
+    ],
+    "8": [
+      ".#####.",
+      "#######",
+      "##...##",
+      "##...##",
+      ".#####.",
+      ".#####.",
+      "##...##",
+      "##...##",
+      "#######",
+      ".#####."
+    ],
+    "9": [
+      ".#####.",
+      "#######",
+      "##...##",
+      "##...##",
+      "#######",
+      ".######",
+      ".....##",
+      "##...##",
+      "#######",
+      ".#####."
+    ]
+  };
+
+  const PX_DEG = [
+    ".###.",
+    "#####",
+    "##.##",
+    "#####",
+    ".###."
+  ];
+
+  // Crisp pixel-art SVG handles matching the exact video thumbnails
+  const KNOB_SVGS = {
+    sun: `<svg viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="#fff6dc" d="M4 1h4v1h2v2h1v4h-1v2H8v1H4v-1H2V8H1V4h1V2h2z"/></svg>`,
+    rain: `<svg viewBox="0 0 12 14" shape-rendering="crispEdges"><path fill="#142329" d="M5 0h2v2h1v2h1v2h1v4H9v2H7v1H5v-1H3v-2H2V6h1V4h1V2h1z"/><path fill="#eef0d4" d="M5 2h2v2h1v2h1v4H8v1H4v-1H3V6h1V4h1z"/></svg>`,
+    night: `<svg viewBox="0 0 13 13" shape-rendering="crispEdges"><path fill="#fff0be" d="M4 1h3v1H5v1H4v5h1v1h3v1h1v1H4v-1H2V8H1V4h1V2h2z"/><rect x="8" y="3" width="1" height="1" fill="#fff0be"/><rect x="10" y="6" width="1" height="1" fill="#fff0be"/></svg>`
+  };
+
+  // Exact hourly temperatures matching Glen Orrin video frames
+  const HOURLY_TEMP = [
+    6, 6, 5, 5, 6,
+    6, 7, 7, 8,
+    10, 12, 13, 17, 16,
+    15, 14, 13, 12,
+    12, 11, 10,
+    9, 8, 7
+  ];
+
+  const BAR_HEIGHTS = [
+    18, 16, 15, 16, 18, 22, 28, 36, 48, 60, 74, 88,
+    96, 98, 90, 78, 64, 52, 46, 40, 36, 34, 30, 26
   ];
 
   function mountDayScene(main) {
@@ -467,29 +604,21 @@
     const headerRow = today.firstElementChild;
     const box = document.createElement("div");
     box.className = "sirb-day-widget";
-    const barHeights = [26,24,22,20,22,28,38,52,64,74,84,94,100,94,86,78,68,58,50,42,36,32,28,26];
+    box.setAttribute("data-i18n-skip", "");
 
     box.innerHTML = `
-      <div class="sirb-day-stage">
-        <canvas class="sirb-day-canvas" width="180" height="86"></canvas>
-        <div class="sirb-day-hud">
-          <div class="sirb-day-meta">
-            <b id="sirb-day-mood"></b>
-            <small id="sirb-day-sub"></small>
-          </div>
-          <div class="sirb-day-right">
-            <span class="sirb-day-clock" id="sirb-day-clock" data-i18n-skip></span>
-            <button type="button" class="sirb-day-now-btn" id="sirb-day-now">الوقت الحالي</button>
-          </div>
-        </div>
+      <canvas class="sirb-day-canvas" width="160" height="166"></canvas>
+      <div class="sirb-go-loc">
+        <b>Glen Orrin</b>
+        <small id="sirb-day-mood">Morning mist</small>
       </div>
-      <div class="sirb-day-scrub" id="sirb-day-scrub" title="اسحب لمعاينة أوقات اليوم">
-        <span class="sirb-day-float" id="sirb-day-float" data-i18n-skip></span>
+      <div class="sirb-day-scrub" id="sirb-day-scrub" title="Drag to scrub time of day">
+        <span class="sirb-day-float" id="sirb-day-float">7 am</span>
         <div class="sirb-day-bars" id="sirb-day-bars">
-          ${barHeights.map((h, i) => `<i data-h="${i}" style="height:${h}%"></i>`).join("")}
-          <span class="sirb-day-knob" id="sirb-day-knob"></span>
+          ${BAR_HEIGHTS.map((h, i) => `<i data-h="${i}" style="height:${h}%"></i>`).join("")}
+          <span class="sirb-day-knob" id="sirb-day-knob">${KNOB_SVGS.sun}</span>
         </div>
-        <div class="sirb-day-axis" data-i18n-skip><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span></div>
+        <div class="sirb-day-axis"><span>12 am</span><span>6 am</span><span>Noon</span><span>6 pm</span></div>
       </div>`;
 
     if (headerRow) headerRow.after(box);
@@ -501,98 +630,133 @@
     const knob = box.querySelector("#sirb-day-knob");
     const floatLbl = box.querySelector("#sirb-day-float");
     const moodEl = box.querySelector("#sirb-day-mood");
-    const subEl = box.querySelector("#sirb-day-sub");
-    const clockEl = box.querySelector("#sirb-day-clock");
-    const nowBtn = box.querySelector("#sirb-day-now");
     const bars = [...box.querySelectorAll("#sirb-day-bars i")];
 
-    const W = canvas.width, H = canvas.height, HOR = 54;
-    let curHour = new Date().getHours();
-    let lastDrawnKey = "";
+    const W = canvas.width;   // 160
+    const H = canvas.height;  // 166
+    const HOR = 82;           // horizon line
+    const GND = 124;          // solid dark foreground starts here
+
+    let curHour = 7;
+    let prevTempStr = String(HOURLY_TEMP[curHour]);
+    let curTempStr = prevTempStr;
+    let rollStart = 0;
+    let rollDir = 1;
+    let lastMoodKind = "";
 
     const MOODS = {
       dawn: {
-        name: "صباح باكر",
-        sub: "بداية يوم هادئة للمذاكرة",
-        bar: "#d97378",
+        name: "Morning mist",
         kind: "sun",
-        sky: [[166, 86, 98], [218, 128, 124], [244, 186, 152], [255, 224, 185]],
-        mtn: [[148, 86, 94], [108, 60, 74]],
-        trees: [58, 30, 44],
-        cabin: [248, 228, 206],
-        roof: [62, 30, 42],
-        win: [74, 38, 48],
-        water: [[236, 156, 138], [164, 86, 98], [84, 42, 62]],
-        orb: [255, 244, 214],
-        birds: true, clouds: false, rain: false, stars: false
+        ground: [37, 38, 63],
+        shadow: [41, 42, 64],
+        digit: [250, 236, 206],
+        sky: [[185, 75, 91], [202, 112, 108], [223, 148, 129], [248, 224, 188]],
+        mtnLit: [[223, 148, 129], [202, 112, 108]],
+        mtnDark: [[185, 75, 91], [119, 66, 80]],
+        trees: [88, 50, 70],
+        treesDark: [41, 42, 64],
+        cabin: [248, 228, 198],
+        roof: [52, 42, 66],
+        win: [54, 42, 68],
+        winLit: false,
+        water: [[242, 178, 148], [204, 110, 106], [134, 68, 84], [48, 44, 68]],
+        orb: [252, 240, 208],
+        orbX: 26, orbY: 60, orbR: 11,
+        bar: "#b94b5b", barHi: "#df7e8a",
+        birds: true, clouds: "mist", rain: false, stars: false, snow: false, boat: true
       },
       sunny: {
-        name: "نهار مشرق",
-        sub: "وقت ممتاز لإنجاز المحاضرات",
-        bar: "#60a5fa",
+        name: "Sunny",
         kind: "sun",
-        sky: [[20, 114, 188], [52, 152, 218], [126, 198, 240], [202, 234, 252]],
-        mtn: [[112, 168, 210], [42, 108, 162]],
-        trees: [16, 68, 112],
-        cabin: [244, 250, 255],
-        roof: [20, 62, 102],
-        win: [26, 78, 122],
-        water: [[118, 184, 232], [38, 112, 174], [18, 64, 112]],
-        orb: [255, 253, 235],
-        birds: false, clouds: true, rain: false, stars: false
+        ground: [18, 52, 66],
+        shadow: [16, 46, 58],
+        digit: [244, 240, 214],
+        sky: [[32, 122, 160], [44, 134, 168], [95, 165, 178], [156, 208, 206]],
+        mtnLit: [[154, 206, 204], [74, 144, 166]],
+        mtnDark: [[40, 110, 140], [26, 72, 92]],
+        trees: [24, 70, 88],
+        treesDark: [18, 52, 66],
+        cabin: [236, 234, 210],
+        roof: [22, 62, 78],
+        win: [24, 66, 82],
+        winLit: false,
+        water: [[126, 192, 196], [42, 130, 164], [28, 86, 110], [18, 52, 66]],
+        orb: [248, 245, 224],
+        orbX: 62, orbY: 26, orbR: 10,
+        bar: "#2c84a8", barHi: "#64b2c4",
+        birds: false, clouds: "cumulus", rain: false, stars: false, snow: true, boat: true
       },
       rain: {
-        name: "أجواء ماطرة",
-        sub: "جلسة تركيز مع كوب قهوة",
-        bar: "#94a3b8",
+        name: "Heavy rain",
         kind: "rain",
-        sky: [[44, 70, 82], [68, 98, 110], [104, 134, 142], [140, 168, 172]],
-        mtn: [[78, 104, 114], [48, 70, 82]],
-        trees: [24, 42, 52],
-        cabin: [216, 228, 232],
-        roof: [30, 48, 58],
-        win: [246, 206, 116],
-        water: [[78, 108, 118], [46, 72, 84], [24, 42, 52]],
-        orb: [216, 230, 236],
-        birds: false, clouds: true, rain: true, stars: false
+        ground: [20, 35, 41],
+        shadow: [14, 26, 30],
+        digit: [228, 230, 202],
+        sky: [[30, 51, 58], [45, 68, 72], [70, 96, 98], [116, 140, 136]],
+        mtnLit: [[96, 122, 120], [64, 88, 90]],
+        mtnDark: [[45, 68, 72], [28, 46, 52]],
+        trees: [26, 44, 50],
+        treesDark: [18, 32, 38],
+        cabin: [186, 198, 192],
+        roof: [26, 42, 48],
+        win: [242, 220, 148],
+        winLit: true,
+        water: [[128, 150, 146], [84, 110, 108], [48, 70, 74], [22, 38, 44]],
+        orb: [216, 228, 222],
+        orbX: 62, orbY: 28, orbR: 0,
+        bar: "#68827f", barHi: "#9ab0aa",
+        birds: false, clouds: "storm", rain: true, stars: false, snow: false, boat: false
       },
       sunset: {
-        name: "وقت الغروب",
-        sub: "مراجعة سريعة قبل المساء",
-        bar: "#f59e0b",
+        name: "Sunset 8:02 pm",
         kind: "sun",
-        sky: [[138, 44, 40], [198, 92, 48], [238, 148, 66], [255, 212, 120]],
-        mtn: [[140, 62, 44], [82, 32, 36]],
-        trees: [42, 16, 24],
-        cabin: [182, 92, 62],
-        roof: [46, 18, 26],
-        win: [255, 222, 124],
-        water: [[224, 120, 56], [134, 52, 44], [52, 22, 30]],
-        orb: [255, 238, 172],
-        birds: true, clouds: false, rain: false, stars: false
+        ground: [35, 17, 23],
+        shadow: [28, 12, 16],
+        digit: [248, 224, 154],
+        sky: [[161, 51, 45], [188, 86, 54], [218, 138, 82], [244, 202, 130]],
+        mtnLit: [[212, 128, 76], [156, 60, 44]],
+        mtnDark: [[105, 43, 40], [58, 24, 28]],
+        trees: [56, 24, 28],
+        treesDark: [35, 17, 23],
+        cabin: [142, 62, 46],
+        roof: [42, 18, 24],
+        win: [252, 224, 134],
+        winLit: true,
+        water: [[236, 162, 92], [176, 78, 52], [96, 38, 38], [38, 18, 24]],
+        orb: [250, 226, 156],
+        orbX: 96, orbY: 61, orbR: 12,
+        bar: "#cc6f3a", barHi: "#ebb16e",
+        birds: true, clouds: "sunset", rain: false, stars: false, snow: false, boat: true
       },
       night: {
-        name: "ليل هادئ",
-        sub: "هدوء وصفاء للمذاكرة العميقة",
-        bar: "#818cf8",
+        name: "Clear night",
         kind: "night",
-        sky: [[12, 22, 52], [20, 38, 82], [32, 56, 108], [46, 74, 132]],
-        mtn: [[32, 52, 96], [18, 32, 64]],
-        trees: [10, 18, 40],
-        cabin: [56, 74, 114],
-        roof: [12, 20, 44],
-        win: [253, 216, 112],
-        water: [[34, 56, 104], [18, 34, 70], [10, 18, 42]],
-        orb: [242, 246, 255],
-        birds: false, clouds: false, rain: false, stars: true
+        ground: [10, 18, 34],
+        shadow: [6, 12, 24],
+        digit: [240, 230, 184],
+        sky: [[12, 23, 42], [18, 34, 58], [26, 48, 78], [42, 70, 102]],
+        mtnLit: [[46, 74, 104], [28, 50, 78]],
+        mtnDark: [[20, 38, 62], [12, 24, 44]],
+        trees: [14, 26, 46],
+        treesDark: [10, 18, 34],
+        cabin: [34, 54, 82],
+        roof: [12, 22, 40],
+        win: [248, 224, 146],
+        winLit: true,
+        water: [[44, 72, 102], [24, 44, 70], [16, 30, 52], [10, 18, 34]],
+        orb: [244, 236, 194],
+        orbX: 46, orbY: 38, orbR: 9,
+        bar: "#426a8c", barHi: "#6c96b4",
+        birds: false, clouds: "none", rain: false, stars: true, snow: false, boat: false
       }
     };
 
     function getMood(h) {
-      if (h >= 5 && h <= 9) return MOODS.dawn;
-      if (h >= 10 && h <= 13) return MOODS.sunny;
-      if (h >= 14 && h <= 16) return MOODS.rain;
-      if (h >= 17 && h <= 19) return MOODS.sunset;
+      if (h >= 5 && h <= 8) return MOODS.dawn;
+      if (h >= 9 && h <= 13) return MOODS.sunny;
+      if (h >= 14 && h <= 17) return MOODS.rain;
+      if (h >= 18 && h <= 20) return MOODS.sunset;
       return MOODS.night;
     }
 
@@ -602,36 +766,48 @@
       return h < 12 ? h + " am" : (h - 12) + " pm";
     }
 
-    // Precompute mountain profile
+    // Precompute Glen Orrin mountain silhouette
     const mtn1 = new Int16Array(W);
     const mtn2 = new Int16Array(W);
     for (let x = 0; x < W; x++) {
-      const peak = Math.max(0, 31 - Math.abs(x - 62) * 0.68);
-      const peak2 = Math.max(0, 18 - Math.abs(x - 94) * 0.52);
-      const ridge = Math.sin(x * 0.06) * 4 + Math.cos(x * 0.14) * 2;
-      mtn1[x] = Math.max(5, Math.round(peak + peak2 * 0.55 + ridge + 6));
-      mtn2[x] = Math.max(3, Math.round(8 + Math.sin(x * 0.09 + 1.2) * 4 + (x > 110 ? 4 : 0)));
+      const mainPeak = Math.max(0, 44 - Math.abs(x - 58) * 1.12);
+      const leftSh = Math.max(0, 24 - Math.abs(x - 36) * 0.85);
+      const rightSh = Math.max(0, 26 - Math.abs(x - 82) * 0.72);
+      const crag = Math.sin(x * 0.22) * 2.2 + Math.cos(x * 0.48) * 1.1;
+      mtn1[x] = Math.max(4, Math.round(Math.max(mainPeak, leftSh, rightSh) + crag + 4));
+      mtn2[x] = Math.max(3, Math.round(8 + Math.sin(x * 0.08 + 1.1) * 4 + (x > 96 ? 4 : 0)));
     }
 
-    // Raindrops & ripples state
-    const drops = Array.from({ length: 38 }, (_, i) => ({
-      x: (i * 29) % W,
-      y: (i * 17) % HOR,
-      sp: 1.4 + (i % 3) * 0.5
+    // Raindrops & ripples
+    const drops = Array.from({ length: 48 }, (_, i) => ({
+      x: (i * 31) % W,
+      y: (i * 19) % HOR,
+      sp: 1.5 + (i % 3) * 0.6
     }));
-    const ripples = Array.from({ length: 7 }, (_, i) => ({
-      x: 24 + ((i * 27) % (W - 48)),
-      y: HOR + 6 + ((i * 11) % (H - HOR - 10)),
-      r: (i * 3) % 14
+    const ripples = Array.from({ length: 10 }, (_, i) => ({
+      x: 16 + ((i * 29) % (W - 32)),
+      y: HOR + 7 + ((i * 13) % (GND - HOR - 12)),
+      r: (i * 3) % 16
     }));
+
+    // Foreground reed heights (left & right clusters framing the lake)
+    const reeds = [];
+    for (let x = 0; x < W; x += 2) {
+      const leftW = x < 54 ? (1 - x / 54) : 0;
+      const rightW = x > 122 ? ((x - 122) / (W - 122)) : 0;
+      const edge = Math.max(leftW, rightW);
+      if (edge > 0.04 || (x % 6 === 0)) {
+        const h = Math.round(3 + edge * 20 + ((x * 13) % 7) * (edge > 0.1 ? 1 : 0.35));
+        reeds.push({ x, h, phase: x * 0.27, thick: edge > 0.45 && (x % 4 === 0) });
+      }
+    }
 
     function ditherColor(palette, t, x, y) {
       const scaled = Math.max(0, Math.min(0.999, t)) * (palette.length - 1);
       const idx = Math.floor(scaled);
       const frac = scaled - idx;
       const threshold = (BAYER4[y & 3][x & 3] + 0.5) / 16;
-      const c = palette[Math.min(palette.length - 1, idx + (frac > threshold ? 1 : 0))];
-      return c;
+      return palette[Math.min(palette.length - 1, idx + (frac > threshold ? 1 : 0))];
     }
 
     const imgData = ctx.createImageData(W, H);
@@ -649,31 +825,107 @@
       }
     }
 
-    function syncUI() {
+    function drawGlyph(glyph, gx, gy, scale, color, clipTop, clipBot) {
+      for (let r = 0; r < glyph.length; r++) {
+        const row = glyph[r];
+        for (let c = 0; c < row.length; c++) {
+          if (row[c] !== "#") continue;
+          const py0 = gy + r * scale;
+          const px0 = gx + c * scale;
+          for (let dy = 0; dy < scale; dy++) {
+            const yy = py0 + dy;
+            if (yy < clipTop || yy >= clipBot) continue;
+            for (let dx = 0; dx < scale; dx++) {
+              setPx(px0 + dx, yy, color[0], color[1], color[2]);
+            }
+          }
+        }
+      }
+    }
+
+    function drawTempOverlay(m, nowMs) {
+      const scale = 2;
+      const digitW = 7 * scale; // 14px
+      const digitH = 10 * scale; // 20px
+      const gap = 3;
+      const degW = 5 * scale; // 10px
+      const topY = 12;
+      const rightEdge = W - 11;
+      const degX = rightEdge - degW;
+
+      // Degree symbol (always crisp)
+      drawGlyph(PX_DEG, degX + 2, topY + 2, scale, m.shadow, 0, H);
+      drawGlyph(PX_DEG, degX, topY, scale, m.digit, 0, H);
+
+      const elapsed = nowMs - rollStart;
+      const prog = rollStart ? Math.min(1, Math.max(0, elapsed / 220)) : 1;
+      const eased = 1 - Math.pow(1 - prog, 3);
+
+      const curChars = curTempStr.split("");
+      const prevChars = prevTempStr.split("");
+      const count = curChars.length;
+      const totalW = count * digitW + (count - 1) * gap;
+      const startX = degX - 3 - totalW;
+
+      for (let i = 0; i < count; i++) {
+        const ch = curChars[i];
+        const prevCh = prevChars[prevChars.length - count + i] || "";
+        const gx = startX + i * (digitW + gap);
+        const clipTop = topY - 1;
+        const clipBot = topY + digitH + 3;
+
+        if (prog < 1 && prevCh && prevCh !== ch && PX_DIGITS[prevCh]) {
+          const shift = Math.round((digitH + 4) * eased) * rollDir;
+          const outY = topY - shift;
+          const inY = topY + (digitH + 4) * rollDir - shift;
+          drawGlyph(PX_DIGITS[prevCh], gx + 2, outY + 2, scale, m.shadow, clipTop, clipBot);
+          drawGlyph(PX_DIGITS[prevCh], gx, outY, scale, m.digit, clipTop, clipBot);
+          drawGlyph(PX_DIGITS[ch], gx + 2, inY + 2, scale, m.shadow, clipTop, clipBot);
+          drawGlyph(PX_DIGITS[ch], gx, inY, scale, m.digit, clipTop, clipBot);
+        } else if (PX_DIGITS[ch]) {
+          drawGlyph(PX_DIGITS[ch], gx + 2, topY + 2, scale, m.shadow, clipTop, clipBot);
+          drawGlyph(PX_DIGITS[ch], gx, topY, scale, m.digit, clipTop, clipBot);
+        }
+      }
+    }
+
+    function syncUI(animateRoll) {
       const m = getMood(curHour);
       const pct = ((curHour + 0.5) / 24) * 100;
-      const label = fmt12(curHour);
       moodEl.textContent = m.name;
-      subEl.textContent = m.sub;
-      clockEl.textContent = (curHour % 12 || 12) + ":00";
-      floatLbl.textContent = label;
-      floatLbl.style.left = Math.min(92, Math.max(8, pct)) + "%";
+      floatLbl.textContent = fmt12(curHour);
+      floatLbl.style.left = Math.min(90, Math.max(10, pct)) + "%";
       knob.style.left = pct + "%";
-      knob.classList.toggle("is-rain", m.kind === "rain");
-      knob.classList.toggle("is-night", m.kind === "night");
+      if (lastMoodKind !== m.kind) {
+        lastMoodKind = m.kind;
+        knob.innerHTML = KNOB_SVGS[m.kind] || KNOB_SVGS.sun;
+      }
+      box.style.background = `rgb(${m.ground[0]},${m.ground[1]},${m.ground[2]})`;
       bars.forEach((b, i) => {
         b.style.setProperty("--bar-c", m.bar);
+        b.style.setProperty("--bar-hi", m.barHi);
         b.classList.toggle("is-cur", i === curHour);
         b.classList.toggle("is-near", Math.abs(i - curHour) <= 2);
       });
-      lastDrawnKey = "";
+
+      const nextStr = String(HOURLY_TEMP[curHour]);
+      if (animateRoll && nextStr !== curTempStr) {
+        rollDir = Number(nextStr) >= Number(curTempStr) ? 1 : -1;
+        prevTempStr = curTempStr;
+        curTempStr = nextStr;
+        rollStart = performance.now();
+      } else {
+        prevTempStr = nextStr;
+        curTempStr = nextStr;
+        rollStart = 0;
+      }
     }
 
     function setHourFromX(clientX) {
       const r = scrub.getBoundingClientRect();
       const ratio = Math.min(0.999, Math.max(0, (clientX - r.left) / r.width));
       const h = Math.floor(ratio * 24);
-      if (h !== curHour) { curHour = h; syncUI(); }
+      if (h !== curHour) { curHour = h; syncUI(true); }
     }
 
     let dragging = false;
@@ -686,192 +938,295 @@
     const stopDrag = () => { dragging = false; };
     scrub.addEventListener("pointerup", stopDrag);
     scrub.addEventListener("pointercancel", stopDrag);
-    nowBtn.addEventListener("click", () => { curHour = new Date().getHours(); syncUI(); });
 
     let frameTick = 0;
     function render(ts) {
       if (!document.body.contains(canvas)) { daySceneRaf = 0; return; }
       frameTick++;
-      // Throttle pixel buffer work to ~12fps for ultra-light CPU & authentic retro animation
-      if (frameTick % 5 !== 0 && lastDrawnKey) {
+      const rolling = rollStart && (ts - rollStart < 250);
+      if (!rolling && frameTick % 4 !== 0) {
         daySceneRaf = requestAnimationFrame(render);
         return;
       }
       const m = getMood(curHour);
       const tSec = ts * 0.001;
-      lastDrawnKey = curHour + ":" + Math.floor(tSec * 4);
 
-      // Orb (sun/moon) position
-      const isDay = curHour >= 5 && curHour <= 19;
-      const orbX = isDay
-        ? Math.round(24 + ((curHour - 5) / 14) * 102)
-        : Math.round(34 + (((curHour + 4) % 10) / 10) * 112);
-      const orbY = isDay
-        ? Math.round(42 - Math.sin(((curHour - 5) / 14) * Math.PI) * 28)
-        : 16;
+      // Occasional lightning flash during Heavy rain (matches video 00:13)
+      const boltCycle = tSec % 4.6;
+      const isFlash = m.rain && boltCycle > 3.85 && boltCycle < 4.18;
 
-      // 1) Dithered sky
+      // 1) Dithered Sky
       for (let y = 0; y < HOR; y++) {
         const ty = y / HOR;
         for (let x = 0; x < W; x++) {
           const c = ditherColor(m.sky, ty, x, y);
-          setPx(x, y, c[0], c[1], c[2]);
+          if (isFlash) setPx(x, y, Math.min(255, c[0] + 24), Math.min(255, c[1] + 28), Math.min(255, c[2] + 26));
+          else setPx(x, y, c[0], c[1], c[2]);
         }
       }
 
-      // 2) Stars at night
+      // 2) Twinkling Stars (Clear night)
       if (m.stars) {
-        for (let i = 0; i < 34; i++) {
-          const sx = (i * 43 + 11) % W;
-          const sy = (i * 19 + 4) % (HOR - 14);
-          if (((Math.floor(tSec * 2) + i) % 5) !== 0) setPx(sx, sy, 236, 244, 255);
+        for (let i = 0; i < 48; i++) {
+          const sx = (i * 37 + 9) % W;
+          const sy = (i * 23 + 5) % (HOR - 18);
+          const tw = (Math.floor(tSec * 2.2) + i) % 6;
+          if (tw !== 0) {
+            const bright = tw === 1 ? 245 : 196;
+            setPx(sx, sy, bright, bright + 4 > 255 ? 255 : bright + 4, 240);
+          }
         }
       }
 
-      // 3) Sun / Moon with soft dithered halo
-      if (!m.rain) {
-        const rad = curHour >= 17 && curHour <= 19 ? 11 : 9;
-        for (let y = Math.max(0, orbY - rad - 5); y <= Math.min(HOR - 1, orbY + rad + 5); y++) {
-          for (let x = Math.max(0, orbX - rad - 5); x <= Math.min(W - 1, orbX + rad + 5); x++) {
-            const dist = Math.hypot(x - orbX, y - orbY);
-            if (dist <= rad) {
-              // Crescent cutout at night
-              if (m.stars && Math.hypot(x - (orbX + 4), y - (orbY - 2)) <= rad - 1) continue;
+      // 3) Sun / Cratered Moon with Bayer dithered halo
+      if (m.orbR > 0) {
+        const ox = m.orbX, oy = m.orbY, rad = m.orbR;
+        for (let y = Math.max(0, oy - rad - 6); y <= Math.min(HOR - 1, oy + rad + 6); y++) {
+          for (let x = Math.max(0, ox - rad - 6); x <= Math.min(W - 1, ox + rad + 6); x++) {
+            const d = Math.hypot(x - ox, y - oy);
+            if (d <= rad) {
+              // Subtle pixel craters on Clear night moon
+              if (m.stars) {
+                const c1 = Math.hypot(x - (ox - 2), y - (oy - 2)) < 2.3;
+                const c2 = Math.hypot(x - (ox + 3), y - (oy + 1)) < 1.8;
+                const c3 = Math.hypot(x - (ox - 1), y - (oy + 4)) < 1.4;
+                if (c1 || c2 || c3) {
+                  setPx(x, y, 162, 168, 152);
+                  continue;
+                }
+              }
               setPx(x, y, m.orb[0], m.orb[1], m.orb[2]);
-            } else if (dist <= rad + 4) {
-              const f = 1 - (dist - rad) / 4;
+            } else if (d <= rad + 5) {
+              const f = 1 - (d - rad) / 5;
               if (f > (BAYER4[y & 3][x & 3] + 0.5) / 16) setPx(x, y, m.orb[0], m.orb[1], m.orb[2]);
             }
           }
         }
       }
 
-      // 4) Fluffy pixel clouds (sunny / rain)
-      if (m.clouds) {
-        const drift = Math.floor(tSec * 2) % (W + 40);
-        const cloudColor = m.rain ? [132, 158, 166] : [245, 250, 255];
-        [[18, 22, 22, 6], [116, 16, 28, 7], [148, 26, 20, 5]].forEach(([bx, by, bw, bh]) => {
-          const cx = (bx + drift) % (W + 30) - 20;
-          fillRectPx(cx, by, bw, bh, cloudColor);
-          fillRectPx(cx + 4, by - 3, bw - 8, 3, cloudColor);
+      // 4) Fluffy / Mist / Storm Clouds
+      const drift = Math.floor(tSec * 2.2) % (W + 44);
+      if (m.clouds === "cumulus" || m.clouds === "sunset") {
+        const cTop = m.orb;
+        const cBot = m.clouds === "sunset" ? [218, 138, 82] : [172, 214, 212];
+        const puffs = [[6, 56, 26, 10], [88, 58, 30, 10], [126, 54, 26, 9], [42, 62, 22, 8]];
+        puffs.forEach(([bx, by, bw, bh]) => {
+          const cx = ((bx + drift) % (W + 34)) - 20;
+          for (let y = by - 5; y < by + bh; y++) {
+            for (let x = cx; x < cx + bw; x++) {
+              const dx = (x - (cx + bw / 2)) / (bw / 2);
+              const dy = (y - (by + bh * 0.35)) / (bh * 0.85);
+              if (dx * dx + dy * dy <= 1.0) {
+                const col = y < by + 2 ? cTop : ditherColor([cTop, cBot], (y - by) / bh, x, y);
+                setPx(x, y, col[0], col[1], col[2]);
+              }
+            }
+          }
+        });
+      } else if (m.clouds === "mist") {
+        for (let y = 50; y < 74; y++) {
+          for (let x = 0; x < W; x++) {
+            const band = Math.sin(x * 0.05 + tSec * 0.4) * 4 + 62;
+            if (Math.abs(y - band) < 6 && ((BAYER4[y & 3][x & 3]) < 5)) {
+              setPx(x, y, 248, 224, 188);
+            }
+          }
+        }
+      } else if (m.clouds === "storm") {
+        [[0, 12, 54, 18], [46, 16, 62, 16], [98, 10, 62, 20]].forEach(([bx, by, bw, bh]) => {
+          const cx = ((bx + Math.floor(drift * 0.6)) % (W + 40)) - 24;
+          for (let y = by; y < by + bh; y++) {
+            for (let x = cx; x < cx + bw; x++) {
+              const col = ditherColor([[24, 42, 48], [48, 72, 76]], (y - by) / bh, x, y);
+              setPx(x, y, col[0], col[1], col[2]);
+            }
+          }
         });
       }
 
-      // 5) Dithered mountain + snow cap on sunny/dawn
+      // 5) Glen Orrin Mountain + Snow Cap (Sunny)
       for (let x = 0; x < W; x++) {
         const top1 = HOR - mtn1[x];
         for (let y = top1; y < HOR; y++) {
-          const isLitSlope = x < 62;
-          const isSnow = !m.stars && !m.rain && (y - top1 < 7) && (mtn1[x] > 24);
-          const col = isSnow ? m.orb : ditherColor(isLitSlope ? [m.mtn[0], m.mtn[1]] : [m.mtn[1], m.trees], (y - top1) / Math.max(1, mtn1[x]), x, y);
+          const hFrac = (y - top1) / Math.max(1, mtn1[x]);
+          const litSlope = x < 58;
+          const isSnow = m.snow && (y - top1 < 12) && mtn1[x] > 26 && (litSlope || (y - top1 < 7));
+          const col = isSnow
+            ? ditherColor([m.orb, m.mtnLit[0]], (y - top1) / 13, x, y)
+            : ditherColor(litSlope ? m.mtnLit : m.mtnDark, hFrac, x, y);
           setPx(x, y, col[0], col[1], col[2]);
         }
         const top2 = HOR - mtn2[x];
         for (let y = top2; y < HOR; y++) {
-          setPx(x, y, m.mtn[1][0], m.mtn[1][1], m.mtn[1][2]);
+          setPx(x, y, m.mtnDark[1][0], m.mtnDark[1][1], m.mtnDark[1][2]);
         }
       }
 
-      // 6) Flying pixel birds (dawn / sunset)
+      // 5b) Jagged Pixel Lightning Bolt (Heavy rain)
+      if (isFlash) {
+        const pts = [[74, 18], [64, 34], [71, 36], [58, 56], [65, 58], [52, 76]];
+        for (let s = 0; s < pts.length - 1; s++) {
+          const [x0, y0] = pts[s], [x1, y1] = pts[s + 1];
+          const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+          for (let k = 0; k <= steps; k++) {
+            const lx = Math.round(x0 + (x1 - x0) * (k / steps));
+            const ly = Math.round(y0 + (y1 - y0) * (k / steps));
+            setPx(lx, ly, 245, 246, 224);
+            setPx(lx + 1, ly, 245, 246, 224);
+          }
+        }
+      }
+
+      // 6) Flying Pixel Birds (Dawn / Sunset)
       if (m.birds) {
-        const bOff = Math.floor(tSec * 5) % 40;
+        const bOff = Math.floor(tSec * 4) % 34;
         const wing = Math.floor(tSec * 4) % 2;
-        [[52 + bOff, 14], [60 + bOff, 18], [67 + bOff, 13]].forEach(([bx, by]) => {
+        [[42 + bOff, 32], [50 + bOff, 36], [58 + bOff, 31], [66 + bOff, 37]].forEach(([bx, by]) => {
           const x = bx % W;
-          setPx(x, by, m.trees[0], m.trees[1], m.trees[2]);
-          setPx(x - 1, by - wing, m.trees[0], m.trees[1], m.trees[2]);
-          setPx(x + 1, by - wing, m.trees[0], m.trees[1], m.trees[2]);
+          setPx(x, by, m.treesDark[0], m.treesDark[1], m.treesDark[2]);
+          setPx(x - 1, by - wing, m.treesDark[0], m.treesDark[1], m.treesDark[2]);
+          setPx(x + 1, by - wing, m.treesDark[0], m.treesDark[1], m.treesDark[2]);
         });
       }
 
-      // 7) Pine trees & cozy lakeside cabin on right shore
-      const cabinX = 112, cabinY = HOR - 12;
-      // Trees behind & right of cabin
-      [100, 106, 136, 143, 151, 158, 166, 173].forEach((tx, idx) => {
-        const th = 12 + (idx % 3) * 4;
-        for (let row = 0; row < th; row++) {
-          const half = Math.floor((row / th) * 4.5);
+      // 7) Pine Forest, Cozy Cabin & Wooden Pier on Right Shore
+      const drawPine = (tx, baseH, col) => {
+        for (let row = 0; row < baseH; row++) {
+          const half = Math.floor((row / baseH) * 5.2);
           for (let dx = -half; dx <= half; dx++) {
-            setPx(tx + dx, HOR - th + row, m.trees[0], m.trees[1], m.trees[2]);
+            if (((row + Math.abs(dx)) % 3 !== 0) || Math.abs(dx) < half) {
+              setPx(tx + dx, HOR - baseH + row, col[0], col[1], col[2]);
+            }
           }
         }
-      });
-      // Cabin walls, pitched roof & chimney
-      fillRectPx(cabinX, cabinY + 4, 20, 8, m.cabin);
-      for (let r = 0; r < 5; r++) {
-        fillRectPx(cabinX - 1 + r, cabinY + 4 - r, 22 - r * 2, 1, m.roof);
-      }
-      fillRectPx(cabinX + 14, cabinY - 2, 3, 4, m.roof);
-      // Windows (glowing at sunset/rain/night)
-      fillRectPx(cabinX + 3, cabinY + 6, 3, 3, m.win);
-      fillRectPx(cabinX + 8, cabinY + 6, 3, 3, m.win);
-      fillRectPx(cabinX + 14, cabinY + 6, 3, 4, m.win);
+      };
+      // Far left treeline
+      [4, 11, 18].forEach((tx, idx) => drawPine(tx, 10 + (idx % 2) * 4, m.trees));
+      // Right shore dense pine forest
+      [121, 128, 134, 141, 148, 154].forEach((tx, idx) => drawPine(tx, 16 + (idx % 3) * 5, idx % 2 ? m.treesDark : m.trees));
 
-      // 8) Dithered lake water + shimmering orb & cabin reflection
-      for (let y = HOR; y < H; y++) {
-        const wy = (y - HOR) / (H - HOR);
+      // Cabin (x = 97..119, y = 66..81)
+      const cx = 97, cy = HOR - 15;
+      fillRectPx(cx + 1, cy + 5, 20, 10, m.cabin);
+      // Pitched roof
+      for (let r = 0; r < 6; r++) {
+        fillRectPx(cx - 1 + r, cy + 5 - r, 24 - r * 2, 1, m.roof);
+      }
+      // Chimney
+      fillRectPx(cx + 15, cy - 2, 3, 5, m.roof);
+      // Cabin windows & door
+      fillRectPx(cx + 3, cy + 8, 3, 3, m.win);
+      fillRectPx(cx + 8, cy + 8, 3, 3, m.win);
+      fillRectPx(cx + 14, cy + 8, 4, 5, m.win);
+      // Wooden Pier extending left into the lake
+      fillRectPx(78, HOR - 1, 20, 2, m.treesDark);
+      for (let pxPost = 80; pxPost <= 96; pxPost += 4) {
+        fillRectPx(pxPost, HOR + 1, 1, 3, m.treesDark);
+      }
+
+      // 8) Dithered Lake Water + Reflections
+      for (let y = HOR; y < GND; y++) {
+        const wy = (y - HOR) / (GND - HOR);
         for (let x = 0; x < W; x++) {
           const c = ditherColor(m.water, wy, x, y);
           setPx(x, y, c[0], c[1], c[2]);
         }
-        // Orb reflection shimmer
-        if (!m.rain) {
-          const wave = Math.round(Math.sin(tSec * 2.8 + y * 0.7) * (1.8 + wy * 3.5));
-          const span = Math.max(2, Math.round(14 - wy * 6 + Math.sin(y * 1.1 + tSec * 3) * 2));
+        // Subtle reflected dark treeline on right water
+        if (y < HOR + 14) {
+          for (let x = 122; x < W; x++) {
+            if (((x + y) & 1) === 0) setPx(x, y, m.treesDark[0], m.treesDark[1], m.treesDark[2]);
+          }
+        }
+        // Shimmering Orb Reflection Column
+        if (m.orbR > 0) {
+          const wave = Math.round(Math.sin(tSec * 2.6 + y * 0.65) * (1.5 + wy * 3.8));
+          const span = Math.max(2, Math.round((m.stars ? 5 + wy * 10 : 12 - wy * 3) + Math.sin(y * 1.1 + tSec * 3.2) * 2.5));
           for (let dx = -span; dx <= span; dx++) {
-            if (((xOr(orbX + dx + wave, y)) & 1) === 0 && (1 - wy * 0.55) > (BAYER4[y & 3][(orbX + dx) & 3] + 0.5) / 16) {
-              setPx(orbX + dx + wave, y, m.orb[0], m.orb[1], m.orb[2]);
+            const rx = m.orbX + dx + wave;
+            if (((y + (dx & 1)) & 1) === 0 && (1 - wy * 0.42) > (BAYER4[y & 3][Math.abs(rx) & 3] + 0.5) / 16) {
+              setPx(rx, y, m.orb[0], m.orb[1], m.orb[2]);
             }
           }
         }
-        // Cabin window reflection on water when lit
-        if (m.rain || m.stars || curHour >= 17) {
-          if (y < HOR + 14 && (y % 2 === 0)) {
-            const wv = Math.round(Math.sin(tSec * 3 + y) * 1);
-            fillRectPx(cabinX + 3 + wv, y, 3, 1, m.win);
-            fillRectPx(cabinX + 9 + wv, y, 2, 1, m.win);
-          }
+        // Warm cabin window shimmer on lake
+        if (m.winLit && y < HOR + 18 && (y % 2 === 0)) {
+          const wv = Math.round(Math.sin(tSec * 3 + y) * 1.2);
+          fillRectPx(cx + 3 + wv, y, 3, 1, m.win);
+          fillRectPx(cx + 8 + wv, y, 3, 1, m.win);
+          fillRectPx(cx + 14 + wv, y, 3, 1, m.win);
         }
       }
 
-      // 9) Rain streaks + expanding lake ripples (3 pm mood)
+      // 8b) Small Floating Rowboat on the Lake
+      if (m.boat) {
+        const bob = Math.round(Math.sin(tSec * 1.8) * 0.6);
+        const bx = 56, by = 94 + bob;
+        fillRectPx(bx + 1, by, 10, 1, m.orb);
+        fillRectPx(bx, by + 1, 12, 1, m.treesDark);
+        fillRectPx(bx + 2, by + 2, 8, 1, m.treesDark);
+      }
+
+      // 9) Rain Streaks + Expanding Lake Ripples (Heavy rain)
       if (m.rain) {
         drops.forEach((d) => {
-          d.y = (d.y + d.sp * 3) % (HOR + 14);
-          d.x = (d.x - 1 + W) % W;
-          for (let k = 0; k < 5; k++) {
-            setPx((d.x + k) % W, Math.floor(d.y) - k, 200, 224, 232);
+          d.y = (d.y + d.sp * 3.2) % (HOR + 18);
+          d.x = (d.x - 1.2 + W) % W;
+          for (let k = 0; k < 6; k++) {
+            setPx(Math.floor(d.x + k * 0.6) % W, Math.floor(d.y) - k, 206, 224, 222);
           }
         });
         ripples.forEach((rp) => {
-          rp.r = (rp.r + 0.8) % 14;
+          rp.r = (rp.r + 0.65) % 16;
           const rx = Math.round(rp.r);
-          const ry = Math.max(1, Math.round(rp.r * 0.32));
-          for (let a = 0; a < 16; a++) {
-            const ang = (a / 16) * Math.PI * 2;
-            setPx(Math.round(rp.x + Math.cos(ang) * rx), Math.round(rp.y + Math.sin(ang) * ry), 192, 220, 228);
+          const ry = Math.max(1, Math.round(rp.r * 0.3));
+          for (let a = 0; a < 18; a++) {
+            const ang = (a / 18) * Math.PI * 2;
+            setPx(Math.round(rp.x + Math.cos(ang) * rx), Math.round(rp.y + Math.sin(ang) * ry), 196, 218, 214);
           }
         });
       }
 
-      // 10) Foreground reeds on left shore (matching video silhouette)
-      for (let i = 0; i < 16; i++) {
-        const rx = 3 + i * 3;
-        const rh = 7 + ((i * 7) % 13);
-        const sway = Math.round(Math.sin(tSec * 1.8 + i) * 0.8);
-        for (let k = 0; k < rh; k++) {
-          setPx(rx + (k > rh / 2 ? sway : 0), H - 1 - k, m.trees[0], m.trees[1], m.trees[2]);
+      // 10) Foreground Shore Silhouette + Swaying Reeds seamlessly merging into bottom ground
+      fillRectPx(0, GND, W, H - GND, m.ground);
+      reeds.forEach((rd) => {
+        const sway = Math.round(Math.sin(tSec * 1.6 + rd.phase) * 0.9);
+        for (let k = 0; k < rd.h; k++) {
+          const sx = rd.x + (k > rd.h * 0.55 ? sway : 0);
+          const sy = GND - k;
+          setPx(sx, sy, m.ground[0], m.ground[1], m.ground[2]);
+          if (rd.thick && k < rd.h * 0.7) setPx(sx + 1, sy, m.ground[0], m.ground[1], m.ground[2]);
         }
-      }
+      });
+
+      // 11) Huge Pixel-Art Temperature Digits with Rolling Transition
+      drawTempOverlay(m, ts);
 
       ctx.putImageData(imgData, 0, 0);
       daySceneRaf = requestAnimationFrame(render);
     }
 
-    function xOr(a, b) { return Math.abs(a ^ b); }
-
-    syncUI();
+    syncUI(false);
     daySceneRaf = requestAnimationFrame(render);
+  }
+
+  // Protect the Glen Orrin card from being wiped every 30s by spTickToday()
+  if (typeof spTickToday === "function") {
+    const origTickToday = spTickToday;
+    spTickToday = function () {
+      const el = document.querySelector("#main-content [data-sp-today]");
+      const widget = el && el.querySelector(".sirb-day-widget");
+      if (widget) widget.remove();
+      try {
+        origTickToday.apply(this, arguments);
+      } finally {
+        const el2 = document.querySelector("#main-content [data-sp-today]");
+        if (el2 && widget && !el2.querySelector(".sirb-day-widget")) {
+          const hdr = el2.firstElementChild;
+          if (hdr) hdr.after(widget);
+          else el2.prepend(widget);
+        }
+      }
+    };
   }
 
   // ---------- 7. Hook into SP_AFTER render lifecycle ----------
@@ -884,7 +1239,6 @@
         if (ui.page === "home") {
           mountDayScene(main);
           applyHomeLayout(main);
-          // Re-apply once async cards like .nur-continue mount (debounced)
           clearTimeout(homeLayoutTimer);
           homeLayoutTimer = setTimeout(() => {
             const m = document.getElementById("main-content");

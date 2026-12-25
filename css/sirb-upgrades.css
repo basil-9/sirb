@@ -123,21 +123,21 @@ html[data-nv="rail"] #sirb-sb-logout {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 3. Pixel-Art Day Scene inside "يومك الحين" ---------- */
+/* ---------- 3. Pixel-Art Weather Scene inside "يومك الحين" (Exact Glen Orrin Style) ---------- */
 .sirb-day-widget {
   position: relative;
-  border-radius: calc(20px * var(--tx-k, 1));
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .14);
-  margin: 12px 0 14px;
-  background: #142038;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 14px 28px -18px rgba(0, 0, 0, .65);
-}
-.sirb-day-stage {
-  position: relative;
   width: 100%;
-  height: 148px;
+  max-width: 390px;
+  aspect-ratio: 1 / 1.04;
+  margin: 12px auto 14px;
+  border-radius: 26px;
   overflow: hidden;
+  background: #25263f;
+  direction: ltr;
+  text-align: left;
+  user-select: none;
+  box-shadow: 0 18px 36px -18px rgba(0, 0, 0, .68), inset 0 1px 0 rgba(255, 255, 255, .14);
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
 }
 .sirb-day-canvas {
   display: block;
@@ -146,88 +146,53 @@ html[data-nv="rail"] #sirb-sb-logout {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-.sirb-day-hud {
+.sirb-go-loc {
   position: absolute;
-  top: 10px;
-  inset-inline: 12px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  pointer-events: none;
-  z-index: 2;
-}
-.sirb-day-meta {
+  top: 18px;
+  left: 20px;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 5px 10px;
-  border-radius: 12px;
-  background: rgba(10, 18, 36, .46);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255, 255, 255, .14);
-  color: #fff;
+  pointer-events: none;
 }
-.sirb-day-meta b {
-  font-size: 12px;
-  font-weight: 800;
+.sirb-go-loc b {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: rgba(255, 250, 238, .96);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .28);
+}
+.sirb-go-loc small {
+  font-size: 13px;
+  font-weight: 400;
   line-height: 1.3;
-}
-.sirb-day-meta small {
-  font-size: 10.5px;
-  color: rgba(255, 255, 255, .82);
-  font-weight: 600;
-}
-.sirb-day-right {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  pointer-events: auto;
-}
-.sirb-day-clock {
-  font-family: var(--ds-fd, monospace);
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1;
-  color: #fff;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, .55);
-  font-variant-numeric: tabular-nums;
-  direction: ltr;
-}
-.sirb-day-now-btn {
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #fde68a;
-  background: rgba(10, 18, 36, .58);
-  border: 1px solid rgba(253, 230, 138, .38);
-  cursor: pointer;
-  transition: background .2s;
-}
-.sirb-day-now-btn:hover {
-  background: rgba(10, 18, 36, .85);
+  color: rgba(255, 250, 238, .85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .28);
 }
 .sirb-day-scrub {
-  position: relative;
-  padding: 18px 14px 9px;
-  background: linear-gradient(180deg, #1b2844, #141e35);
-  border-top: 1px solid rgba(255, 255, 255, .08);
-  user-select: none;
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  z-index: 4;
+  padding-top: 22px;
   touch-action: none;
   cursor: ew-resize;
   direction: ltr;
 }
 .sirb-day-float {
   position: absolute;
-  top: 4px;
+  top: 0;
   transform: translateX(-50%);
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgba(255, 248, 234, .95);
   white-space: nowrap;
   pointer-events: none;
-  transition: left .12s ease-out;
+  transition: left .08s linear;
   font-variant-numeric: tabular-nums;
 }
 .sirb-day-bars {
@@ -235,52 +200,53 @@ html[data-nv="rail"] #sirb-sb-logout {
   grid-template-columns: repeat(24, minmax(0, 1fr));
   align-items: end;
   gap: 3px;
-  height: 26px;
+  height: 30px;
   position: relative;
 }
 .sirb-day-bars i {
   display: block;
-  border-radius: 2px 2px 0 0;
-  background: var(--bar-c, rgba(255, 255, 255, .28));
-  opacity: .55;
-  transition: opacity .15s, background .25s;
+  border-radius: 0;
+  background: var(--bar-c, #b94b5b);
+  opacity: .72;
+  transition: background .22s ease, opacity .14s ease;
 }
 .sirb-day-bars i.is-near {
-  opacity: .85;
+  opacity: .92;
+  background: var(--bar-hi, #d86e7c);
 }
 .sirb-day-bars i.is-cur {
   opacity: 1;
-  box-shadow: 0 0 8px var(--bar-c, rgba(253, 230, 138, .85));
+  background: var(--bar-hi, #e88996);
 }
 .sirb-day-knob {
   position: absolute;
-  top: 50%;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
+  top: 42%;
+  width: 28px;
+  height: 28px;
   transform: translate(-50%, -50%);
-  background: radial-gradient(circle at 35% 32%, #ffffff, #fff3c4 65%, #fbbf24);
-  box-shadow: 0 0 12px rgba(253, 230, 138, .9), 0 2px 6px rgba(0, 0, 0, .65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
-  transition: left .12s ease-out, border-radius .2s, transform .2s;
+  transition: left .08s linear;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .48));
 }
-.sirb-day-knob.is-rain {
-  border-radius: 0 50% 50% 50%;
-  transform: translate(-50%, -45%) rotate(45deg);
-  background: radial-gradient(circle at 35% 35%, #f8fafc, #cbd5e1 70%, #94a3b8);
-  box-shadow: 0 0 10px rgba(148, 163, 184, .85), 0 2px 6px rgba(0, 0, 0, .65);
-}
-.sirb-day-knob.is-night {
-  background: radial-gradient(circle at 35% 35%, #ffffff, #e2e8f0 70%, #93c5fd);
-  box-shadow: 0 0 12px rgba(147, 197, 253, .85), 0 2px 6px rgba(0, 0, 0, .65);
+.sirb-day-knob svg {
+  width: 26px;
+  height: 26px;
+  display: block;
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
 }
 .sirb-day-axis {
   display: flex;
   justify-content: space-between;
-  margin-top: 5px;
-  font-size: 9.5px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, .58);
+  margin-top: 7px;
+  padding-inline: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 248, 234, .78);
+  letter-spacing: -0.01em;
 }
 
 /* ---------- 4. Home Layout Customizer ---------- */
